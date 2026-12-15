@@ -1,20 +1,28 @@
 import json
 import os
 import sqlite3
+from pathlib import Path
 
-DB_PATH = os.getenv("DATABASE_PATH", "meetingmind.db")
+
+def _database_path() -> str:
+    # Serverless deployments have a read-only application directory.
+    # /tmp is writable, but it is ephemeral between function instances.
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV") or os.getenv("VERCEL_URL"):
+        return "/tmp/meetingmind.db"
+    return os.getenv("DATABASE_PATH", "meetingmind.db")
 
 
 def connect():
-    path = DB_PATH
-    if os.getenv("VERCEL") and path == "meetingmind.db":
-        path = "/tmp/meetingmind.db"
-    connection = sqlite3.connect(path)
+    path = _database_path()
+    if path != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path, timeout=15)
     connection.row_factory = sqlite3.Row
     return connection
 
 
 def init_db():
+    """Idempotently create the schema; safe to call from each serverless request."""
     with connect() as con:
         con.execute(
             """CREATE TABLE IF NOT EXISTS meetings (
@@ -29,6 +37,7 @@ def init_db():
 
 
 def save_meeting(title, transcript, result):
+    init_db()
     with connect() as con:
         cursor = con.execute(
             "INSERT INTO meetings(title, transcript, result_json) VALUES (?, ?, ?)",
@@ -38,6 +47,7 @@ def save_meeting(title, transcript, result):
 
 
 def list_meetings():
+    init_db()
     with connect() as con:
         return [
             dict(row)
@@ -48,6 +58,7 @@ def list_meetings():
 
 
 def get_meeting(meeting_id):
+    init_db()
     with connect() as con:
         row = con.execute(
             "SELECT * FROM meetings WHERE id = ?", (meeting_id,)
@@ -60,6 +71,7 @@ def get_meeting(meeting_id):
 
 
 def approve_meeting(meeting_id):
+    init_db()
     with connect() as con:
         cursor = con.execute(
             "UPDATE meetings SET approved = 1 WHERE id = ?", (meeting_id,)
