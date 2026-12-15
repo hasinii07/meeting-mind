@@ -2,7 +2,6 @@ import json
 import os
 import sqlite3
 
-
 DB_PATH = os.getenv("DATABASE_PATH", "meetingmind.db")
 
 
