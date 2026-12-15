@@ -40,7 +40,6 @@ class MeetingMindAgents:
             )
             return response.choices[0].message.content or ""
         except Exception:
-            # Keep the workflow available; downstream nodes use conservative fallback output.
             return ""
 
     def supervisor(self, state: MeetingState):
