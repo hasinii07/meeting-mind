@@ -20,6 +20,8 @@ agents = MeetingMindAgents()
 
 @app.on_event("startup")
 def startup():
+    # Also retained for local ASGI servers. Database operations initialise
+    # lazily inside db.py so serverless requests do not rely on this hook.
     db.init_db()
 
 
