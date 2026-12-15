@@ -1,1 +1,25 @@
-placeholder
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ meeting.title }} - MeetingMind</title>
+<style>
+body{font:16px Arial;background:#f5f7f4;color:#1c2b27;margin:0}.wrap{max-width:1000px;margin:30px auto;padding:0 20px}
+.card{background:white;border:1px solid #e1e8e3;border-radius:12px;padding:22px;margin:16px 0}
+h1{color:#145746}pre{white-space:pre-wrap;font:inherit}.tag{padding:6px 10px;border-radius:20px;background:#e9f4ef}
+a,button{background:#145746;color:white;padding:10px 15px;border-radius:7px;text-decoration:none;border:0;cursor:pointer}
+</style></head><body><main class="wrap">
+<a href="/">← Dashboard</a><h1>{{ meeting.title }}</h1>
+<p><span class="tag">{{ 'Approved by reviewer' if meeting.approved else 'Pending human review' }}</span></p>
+<section class="card"><h2>Meeting summary</h2><p>{{ meeting.result.summary }}</p></section>
+<section class="card"><h2>Decisions</h2>{% if meeting.result.decisions %}
+<ul>{% for decision in meeting.result.decisions %}<li><b>{{ decision.decision }}</b><br><small>Evidence: {{ decision.evidence }}</small></li>{% endfor %}</ul>
+{% else %}<p>No explicit decisions extracted.</p>{% endif %}</section>
+<section class="card"><h2>Action items</h2>{% if meeting.result.actions %}
+<ul>{% for action in meeting.result.actions %}<li><b>{{ action.task }}</b> — Owner: {{ action.owner }}; Deadline: {{ action.deadline }}<br><small>Evidence: {{ action.evidence }}</small></li>{% endfor %}</ul>
+{% else %}<p>No action items extracted.</p>{% endif %}</section>
+<section class="card"><h2>Follow-up email draft</h2><pre>{{ meeting.result.follow_up_email }}</pre></section>
+<section class="card"><h2>Verification report</h2><p>{{ 'Checks passed' if meeting.result.verification.passed else 'Review issues found' }}</p>
+<ul>{% for issue in meeting.result.verification.issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+<p>{{ meeting.result.verification.note }}</p>
+{% if not meeting.approved %}<form method="post" action="/meetings/{{meeting.id}}/approve"><button type="submit">Approve reviewed meeting output</button></form>{% endif %}
+<a href="/meetings/{{meeting.id}}/export">Export report</a></section>
+</main></body></html>
