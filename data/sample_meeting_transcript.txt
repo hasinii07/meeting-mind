@@ -1,0 +1,8 @@
+Project Sync Meeting — Sample Transcript
+
+Maya: We need to finalise the dashboard design this week.
+Ravi: I will share the updated dashboard mock-up by Friday.
+Hasini: We agreed to review the mock-up in Monday's project meeting.
+Maya: The team should also prepare a short testing checklist before that review.
+Ravi: I can draft the checklist after the mock-up is ready.
+Hasini: Please make sure the checklist includes mobile layout and accessibility checks.
