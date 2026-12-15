@@ -1,1 +1,8 @@
-placeholder
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+meetingmind.db
+.pytest_cache/
+.vercel/
