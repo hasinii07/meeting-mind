@@ -28,7 +28,9 @@ def startup():
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
     return templates.TemplateResponse(
-        "index.html", {"request": request, "meetings": db.list_meetings()}
+        request=request,
+        name="index.html",
+        context={"request": request, "meetings": db.list_meetings()},
     )
 
 
@@ -77,7 +79,9 @@ def meeting_detail(request: Request, meeting_id: int):
     if meeting is None:
         raise HTTPException(status_code=404, detail="Meeting not found.")
     return templates.TemplateResponse(
-        "meeting.html", {"request": request, "meeting": meeting}
+        request=request,
+        name="meeting.html",
+        context={"request": request, "meeting": meeting},
     )
 
 
